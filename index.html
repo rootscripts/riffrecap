@@ -130,7 +130,7 @@ function syncTrack(sIdx){
   const tr=cTracks[ti]||cTracks[0];
   document.getElementById('npt').textContent=tr.title+(tr.artist?' — '+tr.artist:'');
   const key=(tr.id||tr.title)+'|'+(tr.artist||'');
-  if(key!==lastPlayedKey){lastPlayedKey=key;parent.postMessage({type:'riff-recap-play',track:tr},'*')}
+  if(key!==lastPlayedKey){lastPlayedKey=key;parent.postMessage({type:'riff-recap-play',track:tr,seekMiddle:true,progress:0.45},'*')}
 }
 function cnt(n,v){const s=performance.now();function f(w){const p=Math.min(1,(w-s)/850);n.textContent=Math.round(v*(1-Math.pow(1-p,3))).toLocaleString();if(p<1)requestAnimationFrame(f)}requestAnimationFrame(f)}
 function go(n){
