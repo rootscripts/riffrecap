@@ -119,15 +119,13 @@ function draw(){
 }
 requestAnimationFrame(draw);
 const sls=[...document.querySelectorAll('.sl')],pb=document.getElementById('pb'),durs=[4500,6000,6000,6000,6000,7000,6000,7000,0];
-const slideTrackMap=[0,1,2,3,0,0,1,2,0];
 let idx=0,cMin=0,cR=[0,0,0,0],el=0,lt=performance.now(),pau=false,muted=false,cTracks=[],lastPlayedKey='';
 sls.forEach(()=>{const t=document.createElement('div');t.className='pt';const f=document.createElement('div');f.className='pf';t.appendChild(f);pb.appendChild(t)});
 const trs=[...pb.children];
-function syncTrack(sIdx){
+function syncTrack(){
   if(!cTracks.length){document.getElementById('np').style.display='none';return}
   document.getElementById('np').style.display='inline-flex';
-  const ti=slideTrackMap[sIdx]%cTracks.length;
-  const tr=cTracks[ti]||cTracks[0];
+  const tr=cTracks[0];
   document.getElementById('npt').textContent=tr.title+(tr.artist?' — '+tr.artist:'');
   const key=(tr.id||tr.title)+'|'+(tr.artist||'');
   if(key!==lastPlayedKey){lastPlayedKey=key;parent.postMessage({type:'riff-recap-play',track:tr,seekMiddle:true,progress:0.45},'*')}
@@ -137,7 +135,7 @@ function go(n){
   idx=Math.max(0,Math.min(sls.length-1,n));ts=idx;el=0;lt=performance.now();
   sls.forEach((s,i)=>s.classList.toggle('a',i===idx));
   trs.forEach((t,i)=>{t.classList.toggle('d',i<idx);t.firstElementChild.style.width=i<idx?'100%':i>idx?'0%':durs[idx]===0?'100%':'0%'});
-  syncTrack(idx);
+  syncTrack();
   if(idx===1)cnt(document.getElementById('smin'),cMin);
   if(idx===2){const bs=document.querySelectorAll('#rch .rb'),mx=Math.max(1,...cR);bs.forEach((b,i)=>{b.style.height='0%';setTimeout(()=>b.style.height=Math.max(10,Math.round(cR[i]/mx*100))+'%',90+i*60)})}
   if(idx===5||idx===7){document.querySelectorAll((idx===5?'#ltr':'#lar')+' .rf').forEach((f,i)=>{f.style.width='0%';setTimeout(()=>f.style.width=f.dataset.w||'0%',120+i*70)})}
@@ -165,7 +163,7 @@ function render(d){
   const pi=cR.indexOf(Math.max(...cR)),lbs=['Morning','Day','Evening','Night'];
   document.getElementById('rtit').textContent=lbs[pi];
   const rc=document.getElementById('rch');rc.textContent='';
-  lbs.forEach((l,i)=>{const c=document.createElement('div');c.className=i===pi?'rcol pk':'rcol';const bw=document.createElement('div');bw.className='rbw';const b=document.createElement('div');b.className='rb ht-bar';bw.appendChild(b);const lb=document.createElement('div');lb.className='rl';lb.textContent=l;c.appendChild(bw);c.appendChild(lb);rc.appendChild(c)});
+  lbs.forEach((l,i)=>{const c=document.createElement('div');c.className=i===pi?'rcol pk':'rcol';const bw=document.createElement('div');bw.className='rbw';const b=document.createElement('div');b.className='rb ht-bar';bw.appendChild(b);const lb=document.createElement('div');lb.textContent=l;lb.className='rl';c.appendChild(bw);c.appendChild(lb);rc.appendChild(c)});
   const pr=d.topPreset||{name:'Normal',count:0,pct:0};
   document.getElementById('spr').textContent=pr.name||'Normal';document.getElementById('sprc').textContent=String(pr.count||0);document.getElementById('sprp').textContent=(pr.pct||0)+'%';document.getElementById('sprs').textContent=pr.name||'Normal';
   cTracks=(d.topTracks||[]).slice(0,5);
